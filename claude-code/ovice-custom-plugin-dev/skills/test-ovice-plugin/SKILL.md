@@ -14,9 +14,10 @@ off in production. The old harness is far more lenient and hides those bugs.
 
 ## 1. Serve the plugin over HTTP
 
-`file://` does not work for no-build plugins (Babel loads `./js/*.js` via XHR).
+`file://` does not work for no-build plugins (Babel loads `./js/*.js` via XHR) or for
+vanilla plugins (ES modules need HTTP).
 
-- No-build plugin: `npx --yes serve -l 8080 <plugin-public-dir>` (or
+- Vanilla or no-build plugin: `npx --yes serve -l 8080 <plugin-public-dir>` (or
   `python3 -m http.server 8080 -d <plugin-public-dir>`). Plugin URL: `http://localhost:8080/`.
 - Vite plugin: `npm run dev` → usually `http://localhost:5173/`.
 - CRA examples in the repo: `yarn start` → `http://localhost:3000/`.

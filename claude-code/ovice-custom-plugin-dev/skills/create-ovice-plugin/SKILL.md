@@ -1,6 +1,6 @@
 ---
 name: create-ovice-plugin
-description: Scaffold a new ovice Custom Plugin (the web page ovice embeds in an iframe on a custom object) from a working template — either a no-build HTML + React/Babel plugin like the official examples, or a Vite + React + TypeScript app with a typed postMessage client. Use when the user wants to create, start, scaffold or bootstrap an ovice custom plugin / custom object app, e.g. "oviceのカスタムプラグインを作りたい", "新しいカスタムオブジェクトを作って", "make an ovice plugin that …".
+description: Scaffold a new ovice Custom Plugin (the web page ovice embeds in an iframe on a custom object) from a working template — plain HTML/CSS/JavaScript with no libraries (no network, works under a strict CSP), a no-build HTML + React/Babel plugin like the official examples, or a Vite + React + TypeScript app with a typed postMessage client. Use when the user wants to create, start, scaffold or bootstrap an ovice custom plugin / custom object app, e.g. "oviceのカスタムプラグインを作りたい", "新しいカスタムオブジェクトを作って", "make an ovice plugin that …".
 ---
 
 # Create an ovice Custom Plugin
@@ -17,12 +17,17 @@ Ask briefly, or pick sensible defaults and say so:
 - **State model** — pick from the table in `ovice-plugin-api/references/patterns.md`:
   participants-only, broadcast events or leader-owned shared cache. The object data store
   is ignored by production ovice, so never choose it as the sync mechanism.
-- **Stack**:
-  - **No-build** (default for small plugins, and inside the `oviceinc/custom-plugins` repo
-    under `examples/`): static HTML + React 17 UMD + Babel standalone + Tailwind CDN. Deploys
-    to any static host by copying a folder.
-  - **TypeScript** (for larger plugins or teams): Vite + React + TS with the typed
-    `OviceClient` from this skill.
+- **Stack** — pick one of the three templates:
+
+  | Template | What it is | Choose it when |
+  | --- | --- | --- |
+  | **Vanilla** (`templates/vanilla/`) | Plain HTML + CSS + JavaScript ES modules, no libraries, no build. Everything is a local file. | The plugin must not use the network at runtime or must run under a strict Content Security Policy (`script-src 'self'`, `connect-src 'none'`: no CDN, no inline `<script>`, no `eval`/in-browser Babel) — e.g. AI-built plugins and the AI PASS preview. Also the simplest choice for small plugins. |
+  | **No-build React** (`templates/no-build/`) | Static HTML + React 17 UMD + Babel standalone + Tailwind, all from CDNs; JSX is compiled in the browser. | Small plugins inside the `oviceinc/custom-plugins` repo under `examples/`, matching the existing examples, where CDNs and `eval` are allowed. |
+  | **TypeScript** (`templates/typescript/`) | Vite + React + TS with the typed `OviceClient`. | Larger plugins or teams that want types and a build step. The build output (`dist/`) is local files, so it also fits a strict CSP. |
+
+  If there is any network or CSP restriction, or you can't tell, use **Vanilla**: the
+  no-build React template breaks under `script-src 'self'` (CDN scripts, `text/babel`
+  needs `eval`) and without network access.
 - **Plugin id** (kebab-case, used as folder name and event-name prefix) and **title**.
 
 ## 2. Scaffold
@@ -30,7 +35,45 @@ Ask briefly, or pick sensible defaults and say so:
 Templates live in `templates/` under this skill's base directory (shown when the skill loads; written `<this-skill-dir>` below). Replace `__PLUGIN_ID__` and
 `__PLUGIN_TITLE__` in every copied file.
 
-### No-build
+### Vanilla (plain HTML, CSS and JavaScript)
+
+```bash
+DEST=<target-dir>/<plugin-id>
+mkdir -p "$DEST" && cp -R <this-skill-dir>/templates/vanilla/. "$DEST/"
+grep -rl '__PLUGIN_' "$DEST" | xargs sed -i.bak -e 's/__PLUGIN_ID__/<plugin-id>/g' -e 's/__PLUGIN_TITLE__/<Title>/g' && find "$DEST" -name '*.bak' -delete
+```
+
+The folder is the deliverable: `index.html` at its top, every URL relative, nothing loaded
+from the network. Files:
+- `index.html` — markup, `css/style.css` and one `<script type="module" src="./js/app.js">`.
+  No inline `<script>` (inline `style` attributes are fine).
+- `css/style.css` — system fonts, layout that works from 320 px wide, 44 px touch targets.
+- `js/ovice-client.js` — `OviceClient`, a dependency-free port of the TypeScript client:
+  `start()`, `snapshot` (`self`, `participants`, `data`, `isStaticObject`, `isJoined`,
+  `isLeader`), `subscribe(listener)`, `on(type, handler)`, `onMessage(event, handler)`,
+  `broadcast`, `emit`, `saveData`, `requestData`, `requestParticipants`. Every `on*` /
+  `subscribe` returns an unsubscribe function. Refreshes participants 1 s after
+  participant events and every 5 s, ignores JSON-RPC duplicates, logs `ovice_errors`.
+- `js/shared-state.js` — `SharedState`: a value kept in sync for everyone on the object
+  (owner = first participant applies changes and broadcasts the full value with a
+  revision; others send changes to it; everyone keeps a copy so the next user takes over
+  when the owner leaves; newcomers ask and retry until answered). `backup: true` adds
+  backup/restore through the object data store (dev builds of ovice only).
+- `js/app.js` — starter UI: shared counter (`SharedState`), broadcast "wave",
+  participant list. Builds the DOM with `textContent`, never `innerHTML` with user data.
+
+Keep to these rules when you extend it:
+- Add code as more ES modules under `js/` and `import` them with relative paths
+  (`./foo.js`); attach event handlers with `addEventListener`, not `onclick="…"`
+  attributes (those are inline scripts).
+- If you really need a library, copy its ES-module or UMD file into the folder (e.g.
+  `js/vendor/`) and load it by relative URL; never from a CDN. Prefer none.
+- No `fetch`, `WebSocket`, `EventSource`, external images or web fonts. Use emoji, inline
+  SVG or files inside the folder for images.
+- Bump `?v=` in `index.html` on deploy to bust caches inside ovice.
+- ES modules don't run from `file://`: serve the folder over HTTP to test it.
+
+### No-build React
 
 ```bash
 DEST=<target-dir>/<plugin-id>            # e.g. examples/<plugin-id>/public inside the repo
@@ -89,7 +132,8 @@ and replace the placeholders. Files:
   ask (broadcast `request-state` with `from`, retry until answered) and the leader emits the
   state to `message.from`. `useCacheStore` already does this.
 - Don't wait for `ovice_confirmation` or for a participant event before starting.
-- Design for a ~300×350 px iframe.
+- Design for a ~300×350 px iframe that still works from 320 px wide and by touch (ovice
+  also runs on phones): no hover-only controls, tap targets around 44 px.
 
 ## 4. Verify before handing back
 
@@ -105,5 +149,12 @@ simulated users, and check with at least two users that:
 - [ ] the per-user send counter stays well under 100 per minute;
 - [ ] no console errors.
 
-Finally tell the user how to deploy: host the folder (no-build) or `dist/` (Vite) on any
-HTTPS static host, then register that URL as a custom plugin in ovice's admin settings.
+For the vanilla template (or whenever the plugin must run under a strict CSP), also serve
+it with the header
+`Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'`
+and check that the console shows no CSP violations and the browser's network log shows no
+request outside the plugin's own folder.
+
+Finally tell the user how to deploy: host the folder (vanilla, no-build) or `dist/` (Vite)
+on any HTTPS static host, then register that URL as a custom plugin in ovice's admin
+settings.

@@ -1,0 +1,65 @@
+/* Sized for a small iframe (~300×350 px) and usable from 320 px wide by touch.
+   System fonts only: no external fonts or images. */
+:root {
+  --fg: #1f2328;
+  --muted: #6b7280;
+  --line: #d0d7de;
+  --accent: #2563eb;
+  --accent-fg: #fff;
+  --bg: #fff;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  font: 14px/1.4 system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+main { display: flex; flex-direction: column; gap: 8px; min-height: 0; flex: 1; }
+main[hidden] { display: none; }
+
+h1 { margin: 0; font-size: 18px; }
+h2 { margin: 0 0 4px; font-size: 13px; font-weight: normal; color: var(--muted); }
+p { margin: 0; }
+.muted { color: var(--muted); }
+
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.count { min-width: 2ch; font-size: 28px; font-weight: bold; font-variant-numeric: tabular-nums; }
+
+/* At least 44 px tall: comfortable to tap on phones. */
+button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation; /* no double-tap zoom delay */
+}
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+button:disabled { opacity: 0.4; cursor: default; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.participants { flex: 1; min-height: 0; overflow: auto; }
+.participants ul { margin: 0; padding: 0; list-style: none; }
+.participants li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 2px 0; }
+.name { overflow-wrap: anywhere; }
+.tag { font-size: 11px; }
+.tag-self { color: var(--accent); }
+.tag-host { color: #b45309; }
+.tag-muted { color: var(--muted); }
