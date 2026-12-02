@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>__PLUGIN_TITLE__</title>
+    <!-- Everything is local and relative: no CDN, no inline <script>. Bump ?v= on deploy
+         to bust caches inside ovice. -->
+    <link rel="stylesheet" href="./css/style.css?v=0.0.1" />
+    <script type="module" src="./js/app.js?v=0.0.1"></script>
+  </head>
+  <body>
+    <p id="status" class="muted">Connecting to ovice…</p>
+    <main id="main" hidden>
+      <h1>__PLUGIN_TITLE__</h1>
+
+      <section class="row">
+        <output id="count" class="count">0</output>
+        <button id="plus" class="primary" type="button">+1</button>
+        <button id="reset" type="button">Reset</button>
+        <button id="wave" type="button">👋 Wave</button>
+      </section>
+      <p id="last-wave" class="muted" aria-live="polite"></p>
+      <p id="role" class="muted"></p>
+
+      <section class="participants">
+        <h2>Participants (<span id="participants-count">0</span>)</h2>
+        <ul id="participants"></ul>
+      </section>
+    </main>
+  </body>
+</html>
