@@ -132,14 +132,25 @@ and replace the placeholders. Files:
   ask (broadcast `request-state` with `from`, retry until answered) and the leader emits the
   state to `message.from`. `useCacheStore` already does this.
 - Don't wait for `ovice_confirmation` or for a participant event before starting.
-- Design for a ~300×350 px iframe that still works from 320 px wide and by touch (ovice
-  also runs on phones): no hover-only controls, tap targets around 44 px.
+- **Fit the default window.** The plugin opens in a ~300×350 px window. Its main view (what
+  users watch and the controls they use most) must fit in 300×350 with no page scroll. A
+  plugin that is a long page of stacked sections is hard to use there, even if it works.
+  - One screen, not a long form: put settings, help and history behind a tab, a toggle or
+    `<details>`, and show them only when asked for.
+  - Full-height layout (`html, body { height: 100% }`, a flex column) where only a list
+    area scrolls inside (`flex: 1; min-height: 0; overflow: auto`), never the whole page.
+  - Prefer a row of small controls to stacked full-width blocks; keep titles, margins and
+    gaps small; no large hero headings or illustrations.
+- It must still work from 320 px wide and by touch (ovice also runs on phones): no
+  hover-only controls, tap targets around 44 px.
 
 ## 4. Verify before handing back
 
 Run the `test-ovice-plugin` skill: open the plugin in the mock ovice host with several
 simulated users, and check with at least two users that:
 
+- [ ] at the mock host's default 300×350 size, the main view and its controls show without
+      scrolling the page (only a list area may scroll inside);
 - [ ] each iframe shows the right self user and participant list;
 - [ ] actions by one user appear for the others (broadcast/emit), with no `ovice_errors`
       (red ERROR lines) in the mock host log;

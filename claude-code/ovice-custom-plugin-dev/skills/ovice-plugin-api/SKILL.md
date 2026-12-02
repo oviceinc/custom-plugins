@@ -107,8 +107,10 @@ and `CustomPlugin/schema.ts`). Older copies of the spec and the examples differ 
     messages whose `data.type` does not start with `ovice_`, and never `eval`/render
     untrusted `message` content as HTML. Serve the plugin from the exact registered origin
     (no redirect): ovice ignores messages from other origins.
-16. **Layout**: the page runs in a small iframe – design for ~300×350 px and full-height
-    (`h-screen`) layouts; avoid modals that assume a large viewport.
+16. **Layout**: the page runs in a small iframe – design for ~300×350 px. The main view
+    fits there with no page scroll: a full-height (`h-screen`) layout where only a list
+    area scrolls inside, secondary content behind a tab or toggle; avoid long stacked
+    pages and modals that assume a large viewport.
 
 ## Where to look in this repository
 
