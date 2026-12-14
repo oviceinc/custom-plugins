@@ -157,12 +157,13 @@ and replace the placeholders. Files:
     access in `try`/`catch`: storage throws in sandboxed previews (opaque origin), and the
     plugin must still work without it.
 
-## 4. Describe the plugin (`plugin.json`)
+## 4. Describe the plugin (`ovice-plugin.json`)
 
-Write `plugin.json` at the top of the plugin folder, next to `index.html`. The plugin never
-loads it. It holds what an admin enters when registering the plugin in ovice: AI PASS
-fills its install dialog from it, and when the folder is hosted by hand it is what to type
-into the custom plugin form in the admin settings.
+Write `ovice-plugin.json` at the top of the plugin folder, next to `index.html` (not
+`plugin.json`, a name other tools use for their own manifests). The plugin never loads it.
+It holds what an admin enters when registering the plugin in ovice: AI PASS fills its
+install dialog from it, and when the folder is hosted by hand it is what to type into the
+custom plugin form in the admin settings.
 
 ```json
 {
@@ -213,7 +214,7 @@ simulated users, and check with at least two users that:
 - [ ] everything works with *production* (data store off) ticked;
 - [ ] the per-user send counter stays well under 100 per minute;
 - [ ] no console errors, and no `document.cookie` anywhere in the code;
-- [ ] `plugin.json` is valid JSON and its `type` matches how the plugin behaves.
+- [ ] `ovice-plugin.json` is valid JSON and its `type` matches how the plugin behaves.
 
 For the vanilla template (or whenever the plugin must run under a strict CSP), also serve
 it with the header
@@ -223,4 +224,4 @@ request outside the plugin's own folder.
 
 Finally tell the user how to deploy: host the folder (vanilla, no-build) or `dist/` (Vite)
 on any HTTPS static host, then register that URL as a custom plugin in ovice's admin
-settings, with the name, type, description and options from `plugin.json`.
+settings, with the name, type, description and options from `ovice-plugin.json`.
