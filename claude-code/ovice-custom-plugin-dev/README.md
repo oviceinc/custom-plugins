@@ -6,7 +6,7 @@
 | Skill | What it does |
 | --- | --- |
 | `ovice-plugin-api` | Reference for the postMessage protocol (all `ovice_*` events and payloads), static vs dynamic objects, limits, gotchas and proven multi-user patterns (leader election, shared cache, persistence). |
-| `create-ovice-plugin` | Scaffolds a new plugin from a working template: plain HTML/CSS/JavaScript with no libraries (no network, works under a strict CSP), no-build HTML + React/Babel (like the examples) or Vite + React + TypeScript with a typed `OviceClient`. |
+| `create-ovice-plugin` | Scaffolds a new plugin from a working template (plain HTML/CSS/JavaScript with no libraries, which needs no network and works under a strict CSP; no-build HTML + React/Babel like the examples; or Vite + React + TypeScript with a typed `OviceClient`) and writes its `ovice-plugin.json` (name, type, description and options for registering it in ovice). |
 | `test-ovice-plugin` | Runs your plugin in a bundled mock ovice host (`assets/mock-host.html`) with several simulated users, status changes, broadcast/emit and the object data store, plus a test checklist. |
 
 ## Install

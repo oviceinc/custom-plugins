@@ -141,10 +141,65 @@ and replace the placeholders. Files:
     area scrolls inside (`flex: 1; min-height: 0; overflow: auto`), never the whole page.
   - Prefer a row of small controls to stacked full-width blocks; keep titles, margins and
     gaps small; no large hero headings or illustrations.
+  - A list (votes, queue, participants, history) shows at least 3–4 rows at 300×350. If
+    headers and controls leave room for only one or two rows, make them smaller or move
+    them behind a toggle.
 - It must still work from 320 px wide and by touch (ovice also runs on phones): no
   hover-only controls, tap targets around 44 px.
+- **No cookies, and browser storage only for one user's own preferences.** Several plugins
+  of an organization can be served from the same origin, so they share cookies and
+  storage.
+  - Never read or write `document.cookie`.
+  - Keep shared state in the plugin's sync mechanism (broadcast / emit / leader cache),
+    never in `localStorage` or `sessionStorage`.
+  - `localStorage` is fine for a user's own settings (a theme, a collapsed panel). Prefix
+    every key with `<plugin-id>:`, never store secrets or other users' data, and wrap every
+    access in `try`/`catch`: storage throws in sandboxed previews (opaque origin), and the
+    plugin must still work without it.
 
-## 4. Verify before handing back
+## 4. Describe the plugin (`ovice-plugin.json`)
+
+Write `ovice-plugin.json` at the top of the plugin folder, next to `index.html` (not
+`plugin.json`, a name other tools use for their own manifests). The plugin never loads it.
+It holds what an admin enters when registering the plugin in ovice: AI PASS fills its
+install dialog from it, and when the folder is hosted by hand it is what to type into the
+custom plugin form in the admin settings.
+
+```json
+{
+  "name": "Team Poll",
+  "type": "static",
+  "description": "Ask a question and see everyone's votes live. The person who asked can close the poll.",
+  "options": {
+    "allow_permission": false,
+    "hide_content": false,
+    "set_visibility": false
+  }
+}
+```
+
+- `name` (required, at most 255 characters): the title users see in ovice, in the user's
+  language.
+- `type` (required): `"static"`, `"dynamic"` or `"hybrid"`.
+  - `static`: an admin places it in the space, where it stays. Nobody is the host; use it
+    when the object belongs to the place (a shared board, a counter at a desk).
+  - `dynamic`: a user opens it when needed and becomes its host (`isHost: true`); use it
+    when one person runs the session (a quiz they lead, a timer they start).
+  - `hybrid`: both. The plugin must then handle the static and the dynamic case (see
+    `ovice-plugin-api`, "Static vs dynamic objects").
+- `description` (at most 1000 characters): one or two sentences on what it does and who
+  can do what, in the user's language.
+- `options`, each `true` or `false`; leave all `false` unless the plugin needs it:
+  - `allow_permission`: participants' payloads include their own `email`. Only when the
+    plugin really needs the address.
+  - `hide_content`: the iframe stays hidden until the user connects to the object.
+  - `set_visibility`: a static object is hidden in the space and keeps working in the
+    background. Only for plugins without a UI.
+
+Keep it valid JSON with exactly these keys, and update it when the plugin's behavior
+changes (for example a new role that makes it `dynamic`).
+
+## 5. Verify before handing back
 
 Run the `test-ovice-plugin` skill: open the plugin in the mock ovice host with several
 simulated users, and check with at least two users that:
@@ -158,7 +213,8 @@ simulated users, and check with at least two users that:
 - [ ] role gating works for static **and** dynamic object types;
 - [ ] everything works with *production* (data store off) ticked;
 - [ ] the per-user send counter stays well under 100 per minute;
-- [ ] no console errors.
+- [ ] no console errors, and no `document.cookie` anywhere in the code;
+- [ ] `ovice-plugin.json` is valid JSON and its `type` matches how the plugin behaves.
 
 For the vanilla template (or whenever the plugin must run under a strict CSP), also serve
 it with the header
@@ -168,4 +224,4 @@ request outside the plugin's own folder.
 
 Finally tell the user how to deploy: host the folder (vanilla, no-build) or `dist/` (Vite)
 on any HTTPS static host, then register that URL as a custom plugin in ovice's admin
-settings.
+settings, with the name, type, description and options from `ovice-plugin.json`.
